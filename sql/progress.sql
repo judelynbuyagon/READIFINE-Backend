@@ -1,5 +1,3 @@
-<<<<<<< HEAD
-=======
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   email text,
@@ -43,8 +41,6 @@ on conflict (id) do update
   set email = excluded.email,
       full_name = excluded.full_name,
       updated_at = now();
-
->>>>>>> 42c36799d94a1b98a91202922ffab1ada18ce517
 create table if not exists public.progress (
   user_id uuid not null references auth.users(id) on delete cascade,
   lesson_id text not null check (lesson_id ~ '^[1-9][0-9]*$' and lesson_id::integer between 1 and 40),

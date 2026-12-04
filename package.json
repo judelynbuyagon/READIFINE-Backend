@@ -8,10 +8,6 @@
     "node": ">=20"
   },
   "scripts": {
-    "dev": "node --watch src/server.js",
-    "start": "node src/server.js"
-  },
-  "dependencies": {
     "dev": "node --watch --env-file=.env src/server.js",
     "start": "node src/server.js"
   },
