@@ -3,7 +3,8 @@ import { supabase } from '../config/supabase.js';
 
 const router = Router();
 
-router.get('/', async (req, res) => {   
+router.get('/', async (req, res) => {
+  if (!supabase) return res.status(503).json({ error: 'Chapter data is not configured.' });
     const { data, error } = await supabase
         .from('chapters')
         .select('id, slug, title, summary, order_index')
@@ -14,6 +15,7 @@ router.get('/', async (req, res) => {
         res.json(data);
 }); 
 router.get('/:slug', async (req, res) => {
+  if (!supabase) return res.status(503).json({ error: 'Chapter data is not configured.' });
   const { data: chapter, error } = await supabase
     .from('chapters')
     .select('*')

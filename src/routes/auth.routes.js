@@ -3,9 +3,16 @@ import { createClient } from '@supabase/supabase-js';
 import { env } from '../config/env.js';
 
 const router = Router();
-const supabase = createClient(env.supabaseUrl, env.supabaseAnonKey);
+const supabase = env.supabaseUrl && env.supabaseAnonKey
+  ? createClient(env.supabaseUrl, env.supabaseAnonKey)
+  : null;
 
-router.post('/signup', async (req, res) => {
+function requireSupabase(_req, res, next) {
+  if (!supabase) return res.status(503).json({ error: 'Authentication service is not configured.' });
+  next();
+}
+
+router.post('/signup', requireSupabase, async (req, res) => {
   const { fullName, email, password } = req.body ?? {};
   const name = String(fullName ?? '').trim();
   const normalizedEmail = String(email ?? '').trim().toLowerCase();
@@ -32,7 +39,7 @@ router.post('/signup', async (req, res) => {
   }
 });
 
-router.post('/login', async (req, res) => {
+router.post('/login', requireSupabase, async (req, res) => {
   const { email, password } = req.body ?? {};
   const normalizedEmail = String(email ?? '').trim().toLowerCase();
   if (!normalizedEmail || typeof password !== 'string' || !password) {
@@ -56,7 +63,7 @@ router.post('/login', async (req, res) => {
   }
 });
 
-router.get('/session', async (req, res) => {
+router.get('/session', requireSupabase, async (req, res) => {
   const token = req.headers.authorization?.replace(/^Bearer\s+/i, '');
   if (!token) return res.status(401).json({ error: 'Not logged in' });
   const { data, error } = await supabase.auth.getUser(token);
@@ -64,7 +71,7 @@ router.get('/session', async (req, res) => {
   res.json({ user: data.user });
 });
 
-router.post('/refresh', async (req, res) => {
+router.post('/refresh', requireSupabase, async (req, res) => {
   const refreshToken = req.body?.refreshToken;
   if (!refreshToken) return res.status(401).json({ error: 'No refresh session is available.' });
 

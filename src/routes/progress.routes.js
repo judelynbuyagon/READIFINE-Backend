@@ -6,6 +6,7 @@ const router = Router();
 
 // Save or update progress for one lesson
 router.post('/', requireUser, async (req, res) => {
+  if (!admin) return res.status(503).json({ error: 'Progress data is not configured.' });
   const { lessonId, completed, score } = req.body;
   const lessonNumber = Number(lessonId);
   if (!Number.isInteger(lessonNumber) || lessonNumber < 1 || lessonNumber > 40) {
@@ -40,6 +41,7 @@ router.post('/', requireUser, async (req, res) => {
 
 // Get all progress for the logged-in user
 router.get('/', requireUser, async (req, res) => {
+  if (!admin) return res.status(503).json({ error: 'Progress data is not configured.' });
   const { data, error } = await admin
     .from('progress')
     .select('lesson_id, completed, score')
