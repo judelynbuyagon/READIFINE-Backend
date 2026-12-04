@@ -18,8 +18,4 @@ app.use('/api', routes);
 app.use(notFound);
 app.use(errorHandler);
 
-<<<<<<< HEAD
 export default app;
-=======
-export default app;
->>>>>>> 42c36799d94a1b98a91202922ffab1ada18ce517
